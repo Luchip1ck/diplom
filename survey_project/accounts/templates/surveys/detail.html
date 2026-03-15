@@ -1,0 +1,276 @@
+{% extends 'base.html' %}
+{% block title %}{{ survey.title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .survey-header {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1.5rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .survey-header h1 {
+        font-family: 'DM Serif Display', serif;
+        font-size: 1.5rem;
+        font-weight: 400;
+        margin-bottom: 0.75rem;
+        line-height: 1.3;
+    }
+
+    .meta-row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+
+    .vote-card, .results-card {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1.5rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .section-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        color: var(--text-muted);
+        margin-bottom: 1rem;
+    }
+
+    .choice-list { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1rem; }
+
+    .choice-label {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        padding: 0.7rem 0.9rem;
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        transition: all 0.15s;
+        background: var(--white);
+    }
+
+    .choice-label:hover { border-color: var(--accent); background: #eff6ff; }
+
+    .choice-label input[type="radio"] {
+        accent-color: var(--accent);
+        width: 15px; height: 15px;
+        flex-shrink: 0;
+    }
+
+    .custom-row { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+
+    .custom-row input {
+        flex: 1;
+        background: var(--white);
+        border: 1px solid var(--border-dark);
+        border-radius: 7px;
+        padding: 0.6rem 0.85rem;
+        color: var(--text);
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.875rem;
+        outline: none;
+        transition: border-color 0.15s;
+    }
+
+    .custom-row input:focus { border-color: var(--accent); }
+
+    .result-item { margin-bottom: 1.1rem; }
+    .result-item:last-child { margin-bottom: 0; }
+
+    .result-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 0.4rem;
+    }
+
+    .result-name { font-size: 0.9rem; font-weight: 500; }
+
+    .result-pct {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--accent);
+        white-space: nowrap;
+    }
+
+    .result-count {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-left: 0.3rem;
+    }
+
+    .bar-track {
+        height: 10px;
+        background: var(--bg);
+        border-radius: 5px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+    }
+
+    .bar-fill {
+        height: 100%;
+        background: var(--accent);
+        border-radius: 5px;
+        transition: width 0.6s ease;
+    }
+
+    .wait-box {
+        text-align: center;
+        padding: 2rem;
+        color: var(--text-muted);
+        font-size: 0.875rem;
+    }
+
+    .total-line {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        margin-bottom: 1.25rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .btn-danger-soft {
+        background: #fef2f2;
+        color: var(--danger);
+        border: 1px solid #fecaca;
+        font-size: 0.875rem;
+        padding: 0.5rem 1rem;
+        border-radius: 7px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        transition: all 0.15s;
+    }
+
+    .btn-danger-soft:hover {
+        background: #fee2e2;
+        border-color: #fca5a5;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="survey-header">
+    <h1>{{ survey.title }}</h1>
+    <div class="meta-row">
+        {% if user == survey.creator or user.is_staff %}
+        <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);">
+        <a href="/surveys/{{ survey.id }}/delete/"
+        class="btn btn-danger-soft"
+        onclick="return confirm('Удалить этот опрос?')">
+        Удалить опрос
+        </a>
+        </div>
+        {% endif %}
+        {% if now < survey.deadline %}
+            <span class="badge badge-active">До {{ survey.deadline|date:"d.m.Y, H:i" }}</span>
+        {% else %}
+            <span class="badge badge-ended">Завершён {{ survey.deadline|date:"d.m.Y, H:i" }}</span>
+        {% endif %}
+        {% if survey.allow_custom_answers %}<span class="badge badge-custom">+ свои ответы</span>{% endif %}
+        <span style="font-size:0.78rem;color:var(--text-muted)">{{ survey.responses.count }} ответов</span>
+    </div>
+</div>
+
+{% if not already_answered and now < survey.deadline and user != survey.creator %}
+<div class="vote-card">
+    <div class="section-label">Ваш ответ</div>
+    <form method="post" id="voteForm">
+        {% csrf_token %}
+        <div class="choice-list">
+            {% for choice in survey.choices.all %}
+                {% if not choice.is_custom %}
+                <label class="choice-label">
+                    <input type="radio" name="choice" value="{{ choice.id }}">
+                    {{ choice.text }}
+                </label>
+                {% endif %}
+            {% endfor %}
+        </div>
+        {% if survey.allow_custom_answers %}
+        <div class="custom-row">
+            <input type="text" name="custom_text" id="customInput" placeholder="Или введите свой вариант...">
+        </div>
+        {% endif %}
+        <div style="margin-top:1rem">
+            <button type="submit" class="btn btn-primary">Ответить</button>
+        </div>
+    </form>
+</div>
+{% endif %}
+
+{% if already_answered and not show_results %}
+<div class="vote-card">
+    <div class="wait-box">
+        <p>Вы уже ответили. Результаты появятся после дедлайна.</p>
+    </div>
+</div>
+{% endif %}
+
+{% if show_results %}
+<div class="results-card">
+    <div class="section-label">Результаты</div>
+    <p class="total-line">Всего ответов: <strong>{{ survey.responses.count }}</strong></p>
+    {% for item in results %}
+    <div class="result-item">
+        <div class="result-top">
+            <span class="result-name">{{ item.choice.text }}</span>
+            <span>
+                <span class="result-pct">{{ item.percent }}%</span>
+                <span class="result-count">{{ item.count }} гол.</span>
+            </span>
+        </div>
+        <div class="bar-track">
+            <div class="bar-fill" data-width="{{ item.percent }}"></div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.bar-fill').forEach(function(bar) {
+        var w = bar.getAttribute('data-width');
+        bar.style.width = '0%';
+        setTimeout(function() {
+            bar.style.width = w + '%';
+        }, 100);
+    });
+
+    var form = document.getElementById('voteForm');
+    if (!form) return;
+
+    var radios = form.querySelectorAll('input[name="choice"]');
+    var customInput = document.getElementById('customInput');
+
+    radios.forEach(function(r) {
+        r.addEventListener('change', function() {
+            if (customInput) customInput.value = '';
+        });
+    });
+
+    if (customInput) {
+        customInput.addEventListener('input', function() {
+            radios.forEach(function(r) { r.checked = false; });
+        });
+    }
+
+    form.addEventListener('submit', function(e) {
+        var chosen = form.querySelector('input[name="choice"]:checked');
+        var customVal = customInput ? customInput.value.trim() : '';
+        if (!chosen && !customVal) {
+            e.preventDefault();
+            alert('Выберите вариант или введите свой ответ');
+        }
+    });
+});
+</script>
+
+{% endblock %}

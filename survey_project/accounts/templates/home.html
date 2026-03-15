@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% block title %}Опросы{% endblock %}
+
+{% block extra_css %}
+<style>
+    .top-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.75rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .search-row {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .search-row input {
+        background: var(--white);
+        border: 1px solid var(--border-dark);
+        border-radius: 7px;
+        padding: 0.5rem 0.85rem;
+        color: var(--text);
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.875rem;
+        outline: none;
+        width: 220px;
+        transition: border-color 0.15s;
+    }
+
+    .search-row input:focus { border-color: var(--accent); }
+
+    .search-row select {
+        background: var(--white);
+        border: 1px solid var(--border-dark);
+        border-radius: 7px;
+        padding: 0.5rem 0.85rem;
+        color: var(--text);
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.875rem;
+        outline: none;
+        cursor: pointer;
+        appearance: none;
+        padding-right: 1.75rem;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath fill='%239e9b94' d='M5 7L0 2h10z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.6rem center;
+    }
+
+    .surveys-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1rem;
+    }
+
+    .survey-card {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1.25rem 1.4rem;
+        text-decoration: none;
+        color: var(--text);
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .survey-card:hover {
+        border-color: var(--border-dark);
+        box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+
+    .survey-card h3 {
+        font-size: 0.95rem;
+        font-weight: 600;
+        line-height: 1.4;
+        color: var(--text);
+    }
+
+    .survey-card-meta {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        flex-wrap: wrap;
+    }
+
+    .survey-deadline {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        margin-top: auto;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="top-bar">
+    <h1 class="page-title" style="margin-bottom:0">Все опросы</h1>
+    <form method="get" class="search-row">
+        <input type="text" name="q" placeholder="Поиск..." value="{{ request.GET.q }}">
+        <button type="submit" class="btn btn-primary">Найти</button>
+    </form>
+</div>
+
+{% if surveys %}
+    <div class="surveys-grid">
+        {% for survey in surveys %}
+            <a href="/surveys/{{ survey.id }}/" class="survey-card">
+                <h3>{{ survey.title }}</h3>
+                <div class="survey-card-meta">
+                    {% if survey.allow_custom_answers %}
+                        <span class="badge badge-custom">+ свои ответы</span>
+                    {% endif %}
+                </div>
+                <p class="survey-deadline">До {{ survey.deadline|date:"d.m.Y, H:i" }}</p>
+            </a>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <span class="icon">📭</span>
+        <h3>Опросов не найдено</h3>
+        <p>Попробуйте изменить параметры поиска</p>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+{% block title %}Мои опросы{% endblock %}
+
+{% block extra_css %}
+<style>
+    .top-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.75rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .surveys-table {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+    }
+
+    .survey-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 1.25rem;
+        gap: 1rem;
+        flex-wrap: wrap;
+        border-bottom: 1px solid var(--border);
+        transition: background 0.1s;
+    }
+
+    .survey-row:last-child { border-bottom: none; }
+    .survey-row:hover { background: var(--bg); }
+
+    .survey-row-left h3 { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.2rem; }
+    .survey-row-left p { font-size: 0.78rem; color: var(--text-muted); }
+
+    .survey-row-right {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-shrink: 0;
+    }
+
+    .response-count { font-size: 0.8rem; color: var(--text-muted); white-space: nowrap; }
+    .response-count strong { font-size: 1rem; color: var(--text); font-weight: 600; }
+
+    .btn-del {
+        background: #fef2f2;
+        color: var(--danger);
+        border: 1px solid #fecaca;
+        padding: 0.45rem 0.9rem;
+        border-radius: 7px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        font-family: 'DM Sans', sans-serif;
+        transition: all 0.15s;
+    }
+
+    .btn-del:hover { background: #fee2e2; border-color: #fca5a5; }
+
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.25);
+        z-index: 200;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(2px);
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal-box {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 2rem;
+        max-width: 380px;
+        width: 90%;
+        box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+        animation: modalIn 0.18s ease;
+    }
+
+    @keyframes modalIn {
+        from { opacity: 0; transform: scale(0.95) translateY(8px); }
+        to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-icon {
+        width: 44px; height: 44px;
+        background: #fef2f2;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        margin-bottom: 1rem;
+    }
+
+    .modal-title {
+        font-family: 'DM Serif Display', serif;
+        font-size: 1.1rem;
+        font-weight: 400;
+        margin-bottom: 0.5rem;
+    }
+
+    .modal-desc {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        margin-bottom: 1.5rem;
+        line-height: 1.5;
+    }
+
+    .modal-desc strong { color: var(--text); }
+
+    .modal-actions { display: flex; gap: 0.6rem; justify-content: flex-end; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="top-bar">
+    <h1 class="page-title" style="margin-bottom:0">Мои опросы</h1>
+    <a href="/surveys/create/" class="btn btn-primary">+ Создать опрос</a>
+</div>
+
+{% if surveys %}
+    <div class="surveys-table">
+        {% for survey in surveys %}
+            <div class="survey-row">
+                <div class="survey-row-left">
+                    <h3>{{ survey.title }}</h3>
+                    <p>
+                        
+                        До {{ survey.deadline|date:"d.m.Y, H:i" }}
+                    </p>
+                </div>
+                <div class="survey-row-right">
+                    <span class="response-count"><strong>{{ survey.responses.count }}</strong> ответов</span>
+                    {% if survey.deadline > now %}
+                        <span class="badge badge-active">Активен</span>
+                    {% else %}
+                        <span class="badge badge-ended">Завершён</span>
+                    {% endif %}
+                    <a href="/surveys/{{ survey.id }}/" class="btn btn-secondary">Результаты</a>
+                    <button class="btn-del"
+                        onclick="openModal('{{ survey.id }}', '{{ survey.title|escapejs }}')">
+                        Удалить
+                    </button>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <span class="icon">📝</span>
+        <h3>У вас нет опросов</h3>
+        <p>Создайте первый опрос прямо сейчас</p>
+    </div>
+{% endif %}
+
+<style>
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.35);z-index:9999;align-items:center;justify-content:center;}
+.modal-overlay.active{display:flex;}
+.modal-box{background:#fff;border:1px solid #e8e6e1;border-radius:14px;padding:2rem;max-width:380px;width:90%;box-shadow:0 8px 40px rgba(0,0,0,0.18);}
+.modal-icon{width:44px;height:44px;background:#fef2f2;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.25rem;margin-bottom:1rem;}
+.modal-title{font-size:1.1rem;font-weight:600;margin-bottom:0.5rem;}
+.modal-desc{font-size:0.875rem;color:#9e9b94;margin-bottom:1.5rem;line-height:1.5;}
+.modal-actions{display:flex;gap:0.6rem;justify-content:flex-end;}
+</style>
+<div class="modal-overlay" id="deleteModal" onclick="closeOnOverlay(event)">
+    <div class="modal-box">
+        <div class="modal-icon">🗑️</div>
+        <p class="modal-title">Удалить опрос?</p>
+        <p class="modal-desc">Вы собираетесь удалить опрос <strong id="modalSurveyName"></strong>. Это действие нельзя отменить.</p>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeModal()">Отмена</button>
+            <a href="#" id="modalConfirmBtn" class="btn" style="background:var(--danger);color:white;">Удалить</a>
+        </div>
+    </div>
+</div>
+
+<script>
+function openModal(id, name) {
+    document.getElementById('modalSurveyName').textContent = '«' + name + '»';
+    document.getElementById('modalConfirmBtn').href = '/surveys/' + id + '/delete/';
+    document.getElementById('deleteModal').classList.add('active');
+}
+
+function closeModal() {
+    document.getElementById('deleteModal').classList.remove('active');
+}
+
+function closeOnOverlay(e) {
+    if (e.target === document.getElementById('deleteModal')) closeModal();
+}
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeModal();
+});
+</script>
+
+{% endblock %}

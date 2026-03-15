@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% block title %}Где участвовал{% endblock %}
+
+{% block extra_css %}
+<style>
+    .section-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-muted);
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .dot {
+        width: 7px; height: 7px;
+        border-radius: 50%;
+        display: inline-block;
+        flex-shrink: 0;
+    }
+
+    .dot-green { background: var(--success); }
+    .dot-gray { background: var(--border-dark); }
+
+    .surveys-table {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+        margin-bottom: 2rem;
+    }
+
+    .survey-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 1.25rem;
+        gap: 1rem;
+        flex-wrap: wrap;
+        border-bottom: 1px solid var(--border);
+        transition: background 0.1s;
+    }
+
+    .survey-row:last-child { border-bottom: none; }
+    .survey-row:hover { background: var(--bg); }
+
+    .survey-row h3 {
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin-bottom: 0.2rem;
+    }
+
+    .survey-row p { font-size: 0.78rem; color: var(--text-muted); }
+
+    .row-right {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        flex-shrink: 0;
+        flex-wrap: wrap;
+    }
+
+    .your-answer {
+        font-size: 0.78rem;
+        padding: 0.25rem 0.6rem;
+        background: #eff6ff;
+        color: var(--accent);
+        border-radius: 4px;
+        max-width: 160px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .empty-section {
+        color: var(--text-muted);
+        font-size: 0.875rem;
+        padding: 0.5rem 0 1.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Где участвовал</h1>
+
+<div class="section-label"><span class="dot dot-green"></span> Активные</div>
+{% if active %}
+    <div class="surveys-table">
+        {% for r in active %}
+            <div class="survey-row">
+                <div>
+                    <h3>{{ r.survey.title }}</h3>
+                    <p>До {{ r.survey.deadline|date:"d.m.Y, H:i" }}</p>
+                </div>
+                <span class="badge badge-active">Ждём результатов</span>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p class="empty-section">Нет активных опросов</p>
+{% endif %}
+
+<hr class="divider">
+
+<div class="section-label"><span class="dot dot-gray"></span> Завершённые</div>
+{% if finished %}
+    <div class="surveys-table">
+        {% for r in finished %}
+            <div class="survey-row">
+                <div>
+                    <h3>{{ r.survey.title }}</h3>
+                    <p>Завершён {{ r.survey.deadline|date:"d.m.Y, H:i" }}</p>
+                </div>
+                <div class="row-right">
+                    <span class="your-answer">✓ {{ r.choice.text }}</span>
+                    <a href="/surveys/{{ r.survey.id }}/" class="btn btn-secondary">Результаты</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p class="empty-section">Нет завершённых опросов</p>
+{% endif %}
+{% endblock %}

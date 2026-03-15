@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Опросы{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f7f6f3;
+            --white: #ffffff;
+            --border: #e8e6e1;
+            --border-dark: #d0cdc6;
+            --text: #1a1916;
+            --text-muted: #9e9b94;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --danger: #dc2626;
+            --success: #16a34a;
+            --radius: 10px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        nav {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            height: 58px;
+            display: flex;
+            align-items: center;
+            padding: 0 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-inner {
+            max-width: 1000px;
+            width: 100%;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-logo {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.2rem;
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 0.1rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            transition: all 0.15s;
+        }
+
+        .nav-links a:hover { color: var(--text); background: var(--bg); }
+
+        .nav-links a.nav-cta {
+            background: var(--text);
+            color: var(--white);
+            margin-left: 0.25rem;
+        }
+
+        .nav-links a.nav-cta:hover { background: #333; }
+
+        .nav-links a.nav-logout { color: var(--danger); }
+        .nav-links a.nav-logout:hover { background: #fef2f2; }
+
+        main {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2.5rem 1.5rem;
+        }
+
+        .page-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: 2rem;
+            font-weight: 400;
+            margin-bottom: 1.75rem;
+            letter-spacing: -0.5px;
+        }
+
+        .card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.5rem 1.1rem;
+            border-radius: 7px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            text-decoration: none;
+            transition: all 0.15s;
+        }
+
+        .btn-primary { background: var(--text); color: var(--white); }
+        .btn-primary:hover { background: #333; }
+
+        .btn-secondary {
+            background: var(--white);
+            color: var(--text);
+            border: 1px solid var(--border-dark);
+        }
+        .btn-secondary:hover { background: var(--bg); }
+
+        .form-group { margin-bottom: 1.1rem; }
+
+        .form-group label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 0.35rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            background: var(--white);
+            border: 1px solid var(--border-dark);
+            border-radius: 7px;
+            padding: 0.6rem 0.85rem;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
+            appearance: none;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.08);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.55rem;
+            border-radius: 4px;
+            font-size: 0.72rem;
+            font-weight: 600;
+        }
+
+        .badge-active { background: #dcfce7; color: var(--success); }
+        .badge-ended { background: #f3f2ef; color: var(--text-muted); }
+        .badge-cat { background: #eff6ff; color: var(--accent); }
+        .badge-custom { background: #fef3c7; color: #b45309; }
+
+        hr.divider { border: none; border-top: 1px solid var(--border); margin: 1.75rem 0; }
+
+        .alert {
+            padding: 0.75rem 1rem;
+            border-radius: 7px;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+            border: 1px solid;
+        }
+        .alert-error { background: #fef2f2; border-color: #fecaca; color: var(--danger); }
+        .alert-success { background: #f0fdf4; border-color: #bbf7d0; color: var(--success); }
+
+        .empty-state { text-align: center; padding: 4rem 2rem; color: var(--text-muted); }
+        .empty-state .icon { font-size: 2.5rem; margin-bottom: 0.75rem; opacity: 0.4; display: block; }
+        .empty-state h3 { font-family: 'DM Serif Display', serif; font-size: 1.15rem; font-weight: 400; color: var(--text); margin-bottom: 0.4rem; }
+        .empty-state p { font-size: 0.875rem; margin-bottom: 1.25rem; }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--border-dark); border-radius: 3px; }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<nav>
+    <div class="nav-inner">
+        <a href="/" class="nav-logo">Опросы</a>
+        <ul class="nav-links">
+            {% if user.is_authenticated %}
+                <li><a href="/my-surveys/">Мои опросы</a></li>
+                <li><a href="/participated/">Где участвовал</a></li>
+                <li><a href="/surveys/create/" class="nav-cta">+ Создать опрос</a></li>
+                <li>
+                    <form method="post" action="/accounts/logout/" style="margin:0">
+                        {% csrf_token %}
+                        <button type="submit" class="nav-logout" style="
+                            background:none;border:none;cursor:pointer;
+                            font-family:'DM Sans',sans-serif;font-size:0.875rem;
+                            font-weight:500;color:var(--danger);padding:0.4rem 0.8rem;
+                            border-radius:6px;transition:background 0.15s;
+                        ">Выйти</button>
+                    </form>
+                </li>
+            {% else %}
+                <li><a href="/accounts/login/">Войти</a></li>
+                <li><a href="/register/" class="nav-cta">Регистрация</a></li>
+            {% endif %}
+        </ul>
+    </div>
+</nav>
+
+<main>
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+    {% block content %}{% endblock %}
+</main>
+
+</body>
+</html>
